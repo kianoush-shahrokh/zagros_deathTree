@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بلوط‌بان | سامانه هوشمند پایش جنگل‌های زاگرس</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <style>
+        :root {
+            --bg-body: #090f0c;
+            --bg-surface: rgba(18, 29, 23, 0.85);
+            --bg-card: rgba(11, 18, 15, 0.75);
+            --border: rgba(52, 211, 153, 0.18);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --blue: #2563eb;
+            --blue-hover: #1d4ed8;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.14), transparent 40%),
+                radial-gradient(circle at 15% 90%, rgba(37, 99, 235, 0.10), transparent 45%),
+                var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1.2rem 4rem;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 2.2rem;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border: 1px solid var(--border);
+            padding: 0.35rem 1rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            margin-bottom: 0.9rem;
+        }
+
+        .pill .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        header h1 {
+            font-size: clamp(1.6rem, 3vw, 2.3rem);
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        /* Main Glass Panel */
+        .panel {
+            background: var(--bg-surface);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.8rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed rgba(16, 185, 129, 0.35);
+            border-radius: var(--radius-md);
+            padding: 2.4rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background: rgba(16, 185, 129, 0.03);
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(16, 185, 129, 0.09);
+            transform: translateY(-2px);
+        }
+
+        .upload-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 0.9rem;
+            background: rgba(16, 185, 129, 0.14);
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            color: #34d399;
+        }
+
+        .upload-zone h3 {
+            font-size: 1.08rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+        }
+
+        .upload-zone p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Selected Files Chips */
+        .file-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 1.1rem;
+        }
+
+        .file-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            color: var(--text-main);
+        }
+
+        .file-chip button {
+            background: none;
+            border: none;
+            color: #f87171;
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1;
+            padding: 0 2px;
+        }
+
+        /* Action Bar */
+        .actions {
+            display: flex;
+            gap: 0.9rem;
+            margin-top: 1.4rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 12px;
+            padding: 0.9rem 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #042f1e;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+            color: #fff;
+            box-shadow: 0 10px 26px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-kml {
+            background: var(--blue);
+            color: #fff;
+            display: none;
+        }
+
+        .btn-kml:hover {
+            background: var(--blue-hover);
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 0.95rem;
+            font-size: 0.83rem;
+            border-radius: 9px;
+            font-weight: 600;
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.07);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        /* Loader */
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 2.2rem 0 0.6rem;
+        }
+
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border: 4px solid rgba(16, 185, 129, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            margin: 0 auto 0.9rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Results Section */
+        .results {
+            display: none;
+            margin-top: 2.2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-subtle);
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.2rem 1.4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .stat-card.red { border-right: 4px solid var(--danger); }
+        .stat-card.orange { border-right: 4px solid var(--warning); }
+        .stat-card.green { border-right: 4px solid var(--primary); }
+
+        .stat-title {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .stat-num {
+            font-size: 1.9rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .stat-card.red .stat-num { color: #f87171; }
+        .stat-card.orange .stat-num { color: #fbbf24; }
+        .stat-card.green .stat-num { color: #34d399; }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            margin-bottom: 1.4rem;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        /* Gallery Grid */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.4rem;
+        }
+
+        .result-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-card-header {
+            padding: 0.85rem 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.7rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .result-filename {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            direction: ltr;
+        }
+
+        .result-tools {
+            display: flex;
+            gap: 0.45rem;
+            flex-shrink: 0;
+        }
+
+        .img-stage {
+            position: relative;
+            background: #050806;
+            cursor: zoom-in;
+            overflow: hidden;
+        }
+
+        .img-stage img {
+            width: 100%;
+            height: auto;
+            max-height: 540px;
+            object-fit: contain;
+            display: block;
+            transition: transform 0.25s ease;
+        }
+
+        .img-stage:hover img {
+            transform: scale(1.015);
+        }
+
+        /* Lightbox Modal */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1.5rem;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal img {
+            max-width: 96vw;
+            max-height: 88vh;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-close {
+            position: fixed;
+            top: 1.2rem;
+            left: 1.2rem;
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .modal-close:hover {
+            background: var(--danger);
+        }
+
+        .error-box {
+            display: none;
+            margin-top: 1rem;
+            padding: 0.9rem 1.1rem;
+            border-radius: 12px;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+            font-size: 0.88rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="pill">
+            <span class="dot"></span>
+            <span>پایش هوشمند زاگرس • YOLOv8 ONNX + Tiling</span>
+        </div>
+        <h1>سامانه پایش بلوط‌های زاگرس (بلوط‌بان)</h1>
+        <p>تحلیل خودکار تصاویر هوایی و پهپادی برای شناسایی درختان خشکیده، کانون‌های متراکم و استخراج مختصات GPS</p>
+    </header>
+
+    <div class="panel">
+        <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+            <div class="upload-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+            </div>
+            <h3>تصاویر پهپادی را اینجا بکشید و رها کنید یا کلیک کنید</h3>
+            <p>امکان انتخاب همزمان یک یا چند تصویر (JPG, PNG, JPEG)</p>
+            <input type="file" id="fileInput" accept="image/*" multiple>
+        </div>
+
+        <div class="file-list" id="fileList"></div>
+
+        <div class="actions">
+            <button class="btn btn-primary" id="analyzeBtn" disabled onclick="startAnalysis()">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <span>شروع پایش و تحلیل تصاویر</span>
+            </button>
+
+            <a class="btn btn-kml" id="kmlBtn" href="/static/map.kml" download="zagros_map.kml">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+                    <line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
+                </svg>
+                <span>دانلود نقشه آفلاین گوشی (map.kml)</span>
+            </a>
+        </div>
+
+        <div class="error-box" id="errorBox"></div>
+
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p style="color: var(--text-muted); font-size: 0.92rem;">در حال اسکن تکه‌ای (Tiling) و تحلیل دقیق تصاویر توسط هوش مصنوعی...</p>
+        </div>
+
+        <div class="results" id="resultsSection">
+            <div class="stats-grid">
+                <div class="stat-card red">
+                    <span class="stat-title">تک‌درخت‌های بیمار قطعی</span>
+                    <span class="stat-num" id="sickCount">0</span>
+                </div>
+                <div class="stat-card orange">
+                    <span class="stat-title">کانون‌های متراکم (محدوده ۵ متری)</span>
+                    <span class="stat-num" id="clusterCount">0</span>
+                </div>
+                <div class="stat-card green">
+                    <span class="stat-title">مجموع نقاط ثبت‌شده در نقشه</span>
+                    <span class="stat-num" id="totalCount">0</span>
+                </div>
+            </div>
+
+            <div class="legend">
+                <span class="legend-item">
+                    <span class="swatch" style="background: #ef4444;"></span>
+                    کادر قرمز: درخت خشکیده قطعی (اطمینان بالای ۵۵٪)
+                </span>
+                <span class="legend-item">
+                    <span class="swatch" style="background: #f59e0b;"></span>
+                    کادر نارنجی: کانون مشکوک / متراکم (اطمینان ۲۵٪ تا ۵۵٪)
+                </span>
+                <span class="legend-item" style="margin-right: auto; color: #34d399;">
+                    برای بزرگ‌نمایی دقیق، روی تصویر کلیک کنید
+                </span>
+            </div>
+
+            <div class="gallery" id="gallery"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Lightbox Modal -->
+<div class="modal" id="lightboxModal" onclick="closeModal()">
+    <button class="modal-close" onclick="closeModal()">✕ بستن</button>
+    <img id="modalImg" alt="نمای بزرگ تصویر تحلیل‌شده" onclick="event.stopPropagation()">
+</div>
+
+<script>
+    const fileInput = document.getElementById('fileInput');
+    const dropZone = document.getElementById('dropZone');
+    const fileListEl = document.getElementById('fileList');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const kmlBtn = document.getElementById('kmlBtn');
+    const loader = document.getElementById('loader');
+    const resultsSection = document.getElementById('resultsSection');
+    const gallery = document.getElementById('gallery');
+    const errorBox = document.getElementById('errorBox');
+
+    let selectedFiles = [];
+
+    fileInput.addEventListener('change', (e) => addFiles(e.target.files));
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        addFiles(e.dataTransfer.files);
+    });
+
+    function addFiles(files) {
+        for (const file of files) {
+            if (file.type.startsWith('image/')) {
+                selectedFiles.push(file);
+            }
+        }
+        renderFileList();
+    }
+
+    function removeFile(index) {
+        selectedFiles.splice(index, 1);
+        renderFileList();
+    }
+
+    function renderFileList() {
+        fileListEl.innerHTML = '';
+        selectedFiles.forEach((file, idx) => {
+            const chip = document.createElement('div');
+            chip.className = 'file-chip';
+            chip.innerHTML = `
+                <span>🖼️ ${file.name}</span>
+                <button type="button" title="حذف" onclick="removeFile(${idx})">×</button>
+            `;
+            fileListEl.appendChild(chip);
+        });
+        analyzeBtn.disabled = selectedFiles.length === 0;
+    }
+
+    async function startAnalysis() {
+        if (selectedFiles.length === 0) return;
+
+        errorBox.style.display = 'none';
+        resultsSection.style.display = 'none';
+        kmlBtn.style.display = 'none';
+        loader.style.display = 'block';
+        analyzeBtn.disabled = true;
+
+        const formData = new FormData();
+        selectedFiles.forEach((file) => formData.append('files', file));
+
+        try {
+            const response = await fetch('/analyze', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error(`سرور کد خطای ${response.status} برگرداند.`);
+            }
+
+            const data = await response.json();
+            renderResults(data);
+        } catch (err) {
+            errorBox.textContent = `خطا در پردازش تصاویر: ${err.message}`;
+            errorBox.style.display = 'block';
+        } finally {
+            loader.style.display = 'none';
+            analyzeBtn.disabled = false;
+        }
+    }
+
+    function renderResults(data) {
+        const sick = data.sick_trees || 0;
+        const clusters = data.dense_clusters || 0;
+
+        document.getElementById('sickCount').textContent = sick;
+        document.getElementById('clusterCount').textContent = clusters;
+        document.getElementById('totalCount').textContent = sick + clusters;
+
+        if (data.kml_url) {
+            kmlBtn.href = `${data.kml_url}?t=${Date.now()}`;
+            kmlBtn.style.display = 'inline-flex';
+        }
+
+        gallery.innerHTML = '';
+        const timestamp = Date.now();
+
+        (data.images || []).forEach((imgPath) => {
+            const freshUrl = `${imgPath}?t=${timestamp}`;
+            const fileName = decodeURIComponent(imgPath.split('/').pop());
+
+            const card = document.createElement('div');
+            card.className = 'result-card';
+            card.innerHTML = `
+                <div class="result-card-header">
+                    <span class="result-filename" title="${fileName}">${fileName}</span>
+                    <div class="result-tools">
+                        <button class="btn btn-sm btn-ghost" onclick="openModal('${freshUrl}')">🔍 بزرگ‌نمایی</button>
+                        <button class="btn btn-sm btn-ghost" onclick="downloadImage('${freshUrl}', 'analyzed_${fileName}')">⬇️ دانلود عکس</button>
+                    </div>
+                </div>
+                <div class="img-stage" onclick="openModal('${freshUrl}')">
+                    <img src="${freshUrl}" alt="خروجی تحلیل ${fileName}">
+                </div>
+            `;
+            gallery.appendChild(card);
+        });
+
+        resultsSection.style.display = 'block';
+        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function downloadImage(url, filename) {
+        try {
+            const res = await fetch(url);
+            const blob = await res.blob();
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+        } catch {
+            window.open(url, '_blank');
+        }
+    }
+
+    function openModal(url) {
+        document.getElementById('modalImg').src = url;
+        document.getElementById('lightboxModal').classList.add('open');
+    }
+
+    function closeModal() {
+        document.getElementById('lightboxModal').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+    });
+</script>
+
+</body>
+</html>

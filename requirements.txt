@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+onnxruntime
+opencv-python-headless
+numpy
+piexif
+simplekml
+Pillow
+python-multipart
